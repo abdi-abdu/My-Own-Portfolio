@@ -1,4 +1,4 @@
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+/* eslint-disable @typescript-eslint/no-require-imports */
 const ImageKit = require('imagekit');
 
 // This runs server-side on Vercel — the private key never reaches the browser.
@@ -8,8 +8,7 @@ const imagekit = new ImageKit({
   urlEndpoint: process.env.VITE_IMAGEKIT_URL_ENDPOINT ?? '',
 });
 
-export default function handler(req: any, res: any) {
-  // Allow cross-origin requests from your own domain
+module.exports = function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
 
@@ -35,4 +34,4 @@ export default function handler(req: any, res: any) {
     console.error('ImageKit auth error:', error);
     return res.status(500).json({ error: 'Failed to generate auth parameters', details: String(error) });
   }
-}
+};
