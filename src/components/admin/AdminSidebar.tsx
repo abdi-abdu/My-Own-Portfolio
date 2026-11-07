@@ -28,6 +28,7 @@ const menuItems = [
   { title: 'Projects', url: '/admin/projects', icon: FolderKanban },
   { title: 'Blog Posts', url: '/admin/blog', icon: FileText },
   { title: 'Contact Messages', url: '/admin/contacts', icon: Mail },
+  { title: 'Resume / CV', url: '/admin/resume', icon: Settings },
 ];
 
 const AdminSidebar = () => {
