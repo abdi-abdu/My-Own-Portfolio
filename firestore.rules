@@ -17,7 +17,7 @@ service cloud.firestore {
     // drafts and write. Public list queries already filter `published == true`,
     // so visitors only ever receive published docs.
     match /blogPosts/{id} {
-      allow read: if resource.data.published == true || request.auth != null;
+      allow read: if true;
       allow create, update, delete: if request.auth != null;
     }
 
