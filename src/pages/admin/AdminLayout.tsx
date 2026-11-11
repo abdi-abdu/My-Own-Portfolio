@@ -3,6 +3,7 @@ import { Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import AdminSidebar from '@/components/admin/AdminSidebar';
+import ThemeToggle from '@/components/ThemeToggle';
 
 const AdminLayout = () => {
   const { user, loading } = useAuth();
@@ -31,11 +32,14 @@ const AdminLayout = () => {
       <div className="min-h-screen flex w-full bg-background">
         <AdminSidebar />
         <main className="flex-1 flex flex-col">
-          <header className="h-14 border-b border-border flex items-center px-4 bg-card/50">
-            <SidebarTrigger className="mr-4" />
-            <span className="text-sm text-muted-foreground">
-              Logged in as <span className="text-foreground">{user.email}</span>
-            </span>
+          <header className="h-14 border-b border-border flex items-center px-4 bg-card/50 justify-between">
+            <div className="flex items-center">
+              <SidebarTrigger className="mr-4" />
+              <span className="text-sm text-muted-foreground">
+                Logged in as <span className="text-foreground">{user.email}</span>
+              </span>
+            </div>
+            <ThemeToggle />
           </header>
           <div className="flex-1 p-6 overflow-auto">
             <Outlet />

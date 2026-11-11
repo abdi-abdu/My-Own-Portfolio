@@ -20,15 +20,21 @@ import {
   Mail, 
   LogOut,
   Home,
-  Settings
+  Settings,
+  UserCog,
+  Layers,
+  Briefcase
 } from 'lucide-react';
 
 const menuItems = [
-  { title: 'Dashboard', url: '/admin', icon: LayoutDashboard },
-  { title: 'Projects', url: '/admin/projects', icon: FolderKanban },
-  { title: 'Blog Posts', url: '/admin/blog', icon: FileText },
-  { title: 'Contact Messages', url: '/admin/contacts', icon: Mail },
-  { title: 'Resume / CV', url: '/admin/resume', icon: Settings },
+  { title: 'Dashboard',        url: '/admin',            icon: LayoutDashboard },
+  { title: 'Profile',          url: '/admin/profile',    icon: UserCog },
+  { title: 'Projects',         url: '/admin/projects',   icon: FolderKanban },
+  { title: 'Services',         url: '/admin/services',   icon: Layers },
+  { title: 'Experience',       url: '/admin/experience', icon: Briefcase },
+  { title: 'Blog Posts',       url: '/admin/blog',       icon: FileText },
+  { title: 'Contact Messages', url: '/admin/contacts',   icon: Mail },
+  { title: 'Resume / CV',      url: '/admin/resume',     icon: Settings },
 ];
 
 const AdminSidebar = () => {

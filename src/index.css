@@ -5,6 +5,7 @@
 @tailwind utilities;
 
 @layer base {
+  /* ─── Default / Dark theme ─────────────────────────────────────────────── */
   :root {
     --background: 222 47% 6%;
     --foreground: 210 40% 98%;
@@ -36,13 +37,72 @@
 
     --radius: 0.75rem;
 
-    /* Custom tokens */
+    /* Sidebar tokens — dark */
+    --sidebar: 222 47% 7%;
+    --sidebar-foreground: 210 40% 90%;
+    --sidebar-primary: 185 70% 50%;
+    --sidebar-primary-foreground: 222 47% 6%;
+    --sidebar-accent: 222 30% 14%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 222 30% 18%;
+    --sidebar-ring: 185 70% 50%;
+
+    /* Custom tokens — dark */
     --gradient-primary: linear-gradient(135deg, hsl(185 70% 50%), hsl(200 80% 45%));
     --gradient-card: linear-gradient(180deg, hsl(222 47% 10%), hsl(222 47% 8%));
     --glow-primary: 0 0 40px hsl(185 70% 50% / 0.2);
     --glow-hover: 0 0 60px hsl(185 70% 50% / 0.3);
     --shadow-card: 0 4px 24px hsl(222 47% 4% / 0.5);
     --shadow-elevated: 0 8px 40px hsl(222 47% 4% / 0.7);
+  }
+
+  /* ─── Light theme (applied when <html> has class="light") ─────────────── */
+  .light {
+    --background: 210 40% 98%;
+    --foreground: 222 47% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 10%;
+
+    --primary: 185 65% 38%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 30% 92%;
+    --secondary-foreground: 222 47% 20%;
+
+    --muted: 210 30% 94%;
+    --muted-foreground: 215 20% 40%;
+
+    --accent: 185 65% 38%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 30% 86%;
+    --input: 210 30% 92%;
+    --ring: 185 65% 38%;
+
+    /* Sidebar tokens — light */
+    --sidebar: 0 0% 97%;
+    --sidebar-foreground: 222 47% 15%;
+    --sidebar-primary: 185 65% 38%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 30% 90%;
+    --sidebar-accent-foreground: 222 47% 15%;
+    --sidebar-border: 214 30% 86%;
+    --sidebar-ring: 185 65% 38%;
+
+    /* Custom tokens — light */
+    --gradient-primary: linear-gradient(135deg, hsl(185 65% 38%), hsl(200 70% 35%));
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(210 40% 97%));
+    --glow-primary: 0 0 40px hsl(185 65% 38% / 0.15);
+    --glow-hover: 0 0 60px hsl(185 65% 38% / 0.25);
+    --shadow-card: 0 4px 24px hsl(222 30% 60% / 0.12);
+    --shadow-elevated: 0 8px 40px hsl(222 30% 60% / 0.18);
   }
 }
 

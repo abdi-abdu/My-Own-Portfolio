@@ -4,9 +4,12 @@ import { Button } from './ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { db } from '@/lib/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { useProfile } from '@/hooks/useProfile';
 
 const Contact = () => {
   const { toast } = useToast();
+  const { profile } = useProfile();
+  const { email, phone, location } = profile;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -81,7 +84,7 @@ const Contact = () => {
             
             <div className="space-y-4">
               <a 
-                href="mailto:abdulazizabdulmenan6695@gmail.com" 
+                href={`mailto:${email}`}
                 className="flex items-center gap-4 p-4 bg-card border border-border rounded-lg hover:border-primary/50 transition-colors group"
               >
                 <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center group-hover:bg-primary/20 transition-colors">
@@ -89,32 +92,36 @@ const Contact = () => {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Email</p>
-                  <p className="text-foreground font-medium">abdulazizabdulmenan6695@gmail.com</p>
+                  <p className="text-foreground font-medium">{email}</p>
                 </div>
               </a>
               
-              <a 
-                href="tel:+251916019698" 
-                className="flex items-center gap-4 p-4 bg-card border border-border rounded-lg hover:border-primary/50 transition-colors group"
-              >
-                <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                  <Phone className="text-primary" size={22} />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Phone</p>
-                  <p className="text-foreground font-medium">+251 916 019 698</p>
-                </div>
-              </a>
+              {phone && (
+                <a 
+                  href={`tel:${phone.replace(/\s/g, '')}`}
+                  className="flex items-center gap-4 p-4 bg-card border border-border rounded-lg hover:border-primary/50 transition-colors group"
+                >
+                  <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                    <Phone className="text-primary" size={22} />
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Phone</p>
+                    <p className="text-foreground font-medium">{phone}</p>
+                  </div>
+                </a>
+              )}
               
-              <div className="flex items-center gap-4 p-4 bg-card border border-border rounded-lg">
-                <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-                  <MapPin className="text-primary" size={22} />
+              {location && (
+                <div className="flex items-center gap-4 p-4 bg-card border border-border rounded-lg">
+                  <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                    <MapPin className="text-primary" size={22} />
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Location</p>
+                    <p className="text-foreground font-medium">{location}</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Location</p>
-                  <p className="text-foreground font-medium">Addis Ababa, Ethiopia</p>
-                </div>
-              </div>
+              )}
             </div>
           </div>
           

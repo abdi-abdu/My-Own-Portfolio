@@ -1,73 +1,39 @@
-# Welcome to your Lovable project
+# Abdulaziz Aman — Personal Portfolio
 
-## Project info
+A full-stack personal portfolio built with React, TypeScript, Firebase, and Tailwind CSS.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Stack
 
-## How can I edit this code?
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui
+- **Backend:** Firebase (Firestore, Authentication, Analytics)
+- **Image/File CDN:** ImageKit
+- **Deployment:** Vercel
 
-There are several ways of editing your application.
+## Features
 
-**Use Lovable**
+- Public portfolio with Projects, Blog, Skills, Services, Resume download, and Contact form
+- Admin CMS panel (`/admin`) for managing projects, blog posts, contact messages, CV, and profile
+- Dark / Light theme toggle with localStorage persistence
+- Dynamic profile management — all personal info editable from the admin dashboard
+- Configurable social media links via admin dashboard
+- ImageKit-powered image and PDF uploads
+- Firebase Authentication (email/password, admin-only)
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Local Development
 
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Requires a `.env` file — copy `.env.example` and fill in your Firebase and ImageKit credentials.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Deployment
 
-**Use GitHub Codespaces**
+Deployed on Vercel. Environment variables must be set in the Vercel project settings.
+See `.env.example` for the required variables.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Security
 
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Firestore security rules are in `firestore.rules`.
+Deploy them via the Firebase Console → Firestore → Rules tab.
