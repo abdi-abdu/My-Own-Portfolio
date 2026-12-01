@@ -2,60 +2,172 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ── Admin authorization helper ───────────────────────────────────────
-    // "Admin" means: authenticated AND the signed-in email exactly matches
-    // the portfolio owner's account. This locks writes to a single known
-    // identity — even if Firebase Auth were somehow used by another account,
-    // the email check provides a second, independent layer of defence.
-    //
-    // If you change your admin email address, update this function.
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    // AUTHORIZATION HELPER
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    /// Returns true if the request is from the authenticated admin.
+    ///
+    /// "Admin" means: authenticated AND the signed-in email exactly matches
+    /// the portfolio owner's account. This locks writes to a single known
+    /// identity — even if Firebase Auth were somehow used by another account,
+    /// the email check provides a second, independent layer of defence.
+    ///
+    /// If you change your admin email address, update this function.
     function isAdmin() {
       return request.auth != null
           && request.auth.token.email == 'abdulazizabdulmenan6695@gmail.com';
     }
 
-    // ── Projects ────────────────────────────────────────────────────────
-    // Public visitors can read; only the admin can write.
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    // VALIDATION HELPERS
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    /// Returns true if the string is non-empty and within the given bounds.
+    function validString(value, minLen, maxLen) {
+      return value is string
+          && value.size() >= minLen
+          && value.size() <= maxLen;
+    }
+
+    /// Returns true if the value is a boolean.
+    function validBool(value) {
+      return value is bool;
+    }
+
+    /// Returns true if the string resembles an email address.
+    /// Format: username@domain.tld (anchored regex with dot in domain)
+    function validEmail(value) {
+      return value is string
+          && value.size() >= 5
+          && value.size() <= 254
+          && value.matches('^[^@]+@[^@]+\\.[^@]+$');
+    }
+
+    /// Returns true if the timestamp matches the request time (server write).
+    function isServerTimestamp(value) {
+      return value == request.time;
+    }
+
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    // PROJECTS
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    /// Public visitors can read all projects.
+    /// Only the admin can write (create, update, delete).
     match /projects/{id} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
     }
 
-    // ── Blog Posts ──────────────────────────────────────────────────────
-    // All reads are allowed (published filter enforced client-side).
-    // Only the admin can write.
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    // BLOG POSTS
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    /// Public visitors can read published blog posts only.
+    /// The admin can read all posts (including drafts) and write.
+    ///
+    /// SECURITY NOTE: This rule enforces published-only access at the database
+    /// level. The frontend queries `where('published', '==', true)` for public
+    /// pages (/blog, /blog/:slug), but the rule ensures that even if a user
+    /// manipulates the query, they cannot read unpublished drafts.
     match /blogPosts/{id} {
-      allow read: if true;
+      allow read: if resource.data.published == true || isAdmin();
       allow create, update, delete: if isAdmin();
     }
 
-    // ── Contact Submissions ─────────────────────────────────────────────
-    // Anyone can submit the contact form (create).
-    // Only the admin can read, mark as read, or delete.
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    // CONTACT SUBMISSIONS
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    /// Anyone can submit a contact message (create).
+    /// Only the admin can read, update (mark as read), or delete messages.
+    ///
+    /// CREATE VALIDATION:
+    /// - Exactly 5 fields: name, email, message, read, createdAt
+    /// - name: string, 1–100 characters
+    /// - email: string, basic email format, 5–254 characters
+    /// - message: string, 10–2000 characters
+    /// - read: must be false (new submissions are always unread)
+    /// - createdAt: must be server timestamp (prevents timestamp manipulation)
+    ///
+    /// UPDATE VALIDATION (admin only):
+    /// - Only the `read` field can be changed, and only from false to true.
+    /// - Messages can be marked as read but not marked unread again.
+    /// - All other fields must remain unchanged.
+    ///
+    /// RATIONALE: Prevents spam, oversized payloads, and malicious data.
     match /contacts/{id} {
-      allow create: if true;
-      allow read, update, delete: if isAdmin();
+      // Public visitors can create contact messages with strict validation
+      allow create: if validContactSubmission(request.resource.data);
+
+      // Only the admin can read, update (mark as read), or delete
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin() && validContactUpdate(resource.data, request.resource.data);
     }
 
-    // ── Site Settings (profile, social links, CV URL) ───────────────────
-    // Public read is required — public components fetch profile data live.
-    // Only the admin can write (create or update profile information).
+    /// Returns true if the contact submission data is valid.
+    function validContactSubmission(data) {
+      let keys = data.keys();
+      return keys.hasOnly(['name', 'email', 'message', 'read', 'createdAt'])
+          && keys.hasAll(['name', 'email', 'message', 'read', 'createdAt'])
+          && validString(data.name, 1, 100)
+          && validEmail(data.email)
+          && validString(data.message, 10, 2000)
+          && data.read == false
+          && isServerTimestamp(data.createdAt);
+    }
+
+    /// Returns true if the contact update only marks the message as read.
+    /// Uses diff() to verify that only the `read` field changed, and enforces
+    /// one-way transition from false to true (messages cannot be marked unread).
+    function validContactUpdate(before, after) {
+      return after.diff(before).affectedKeys().hasOnly(['read'])
+          && before.read == false
+          && after.read == true;
+    }
+
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    // SITE SETTINGS (profile, social links, CV URL)
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    /// Public read is required — public components fetch profile data live.
+    /// Only the admin can write (create or update profile information).
+    ///
+    /// SECURITY NOTE: The `settings` collection contains public profile data
+    /// (name, bio, skills, social links, CV URL). No sensitive data should
+    /// be stored here. If you add private admin settings in future, move them
+    /// to a separate collection with admin-only read access.
     match /settings/{id} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    // ── Services ────────────────────────────────────────────────────────
-    // Public visitors can only read published services.
-    // The admin can read all (including drafts) and write.
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    // SERVICES
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    /// Public visitors can only read published services.
+    /// The admin can read all (including drafts) and write.
+    ///
+    /// Frontend queries: public pages use `where('published', '==', true)`.
+    /// Admin pages fetch all documents. The rule ensures unpublished services
+    /// are invisible to the public even if the query is manipulated.
     match /services/{id} {
       allow read: if resource.data.published == true || isAdmin();
       allow create, update, delete: if isAdmin();
     }
 
-    // ── Experience ───────────────────────────────────────────────────────
-    // Public visitors can only read published entries.
-    // The admin can read all (including drafts) and write.
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    // EXPERIENCE
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    /// Public visitors can only read published entries.
+    /// The admin can read all (including drafts) and write.
+    ///
+    /// Frontend queries: public pages use `where('published', '==', true)`.
+    /// Admin pages fetch all documents. The rule ensures unpublished entries
+    /// are invisible to the public even if the query is manipulated.
     match /experiences/{id} {
       allow read: if resource.data.published == true || isAdmin();
       allow create, update, delete: if isAdmin();

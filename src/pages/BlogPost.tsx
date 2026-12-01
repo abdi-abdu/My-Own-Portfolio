@@ -32,15 +32,18 @@ const BlogPostPage = () => {
       }
 
       try {
-        // Single-field query on `slug` — index-free. We verify `published`
-        // client-side so unpublished drafts are never exposed.
-        const q = query(collection(db, 'blogPosts'), where('slug', '==', slug));
+        // Query for published posts by slug. Firestore rules also enforce
+        // published-only access server-side, providing defense-in-depth.
+        const q = query(
+          collection(db, 'blogPosts'),
+          where('slug', '==', slug),
+          where('published', '==', true)
+        );
         const snapshot = await getDocs(q);
         if (cancelled) return;
         const docs = snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as BlogPost));
-        const found = docs.find((d) => d.published);
-        if (found) {
-          setPost(found);
+        if (docs.length > 0) {
+          setPost(docs[0]);
         } else {
           setNotFound(true);
         }

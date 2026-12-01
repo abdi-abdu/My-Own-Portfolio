@@ -138,6 +138,8 @@ const Contact = () => {
                 value={formData.name}
                 onChange={handleChange}
                 required
+                minLength={1}
+                maxLength={100}
                 className="w-full px-4 py-3 bg-card border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-foreground placeholder:text-muted-foreground transition-all"
                 placeholder="Your name"
               />
@@ -154,6 +156,8 @@ const Contact = () => {
                 value={formData.email}
                 onChange={handleChange}
                 required
+                minLength={5}
+                maxLength={254}
                 className="w-full px-4 py-3 bg-card border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-foreground placeholder:text-muted-foreground transition-all"
                 placeholder="your@email.com"
               />
@@ -169,6 +173,8 @@ const Contact = () => {
                 value={formData.message}
                 onChange={handleChange}
                 required
+                minLength={10}
+                maxLength={2000}
                 rows={5}
                 className="w-full px-4 py-3 bg-card border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-foreground placeholder:text-muted-foreground transition-all resize-none"
                 placeholder="Tell me about your project..."
